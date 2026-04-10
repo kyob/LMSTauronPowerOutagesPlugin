@@ -1,0 +1,2 @@
+# Do not commit nested repository metadata inside this plugin directory
+.git/
