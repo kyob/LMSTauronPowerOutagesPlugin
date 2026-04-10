@@ -36,8 +36,3 @@ Of course there are much more variables but this plugin don't cover all of them.
 
 * Import default settings `configexport-tauron-wartoscglobalna.ini`
 * Go to `<path-to-lms>/?m=configlist` adjust the settings for yourself
-
-## Donation
-
-* Bitcoin (BTC): bc1qvwahntcrwjtdp0ntfd0l6kdvdr9d9h6atp6qrr
-* Ethereum (ETH): 0xEFCd4b066195652a885d916183ffFfeEEd931f40
