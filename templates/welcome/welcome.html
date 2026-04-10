@@ -3,7 +3,21 @@
         <thead>
             <tr onclick="showOrHide('welcome_tauron');">
                 <th class="text-center">
-                    <i class="fas fa-bolt"></i> {trans('Power outages')} - ostatnia aktualizacja {$tauron_power_outages.last_updated_cache}
+                    <div>
+                        <i class="fas fa-bolt"></i> {trans('Power outages')} — {trans('last update')} {$tauron_power_outages.last_updated_cache}
+                    </div>
+                    {if $tauron_power_outages.verification.lines}
+                        <div class="lms-ui-margin-t5" style="font-weight: normal; font-size: 0.95em; line-height: 1.6;">
+                            {foreach $tauron_power_outages.verification.lines as $vline}
+                                {assign var="_lvl" value=$vline.level|default:'ok'}
+                                {if $_lvl == 'error'}
+                                    <span style="display:inline-block;margin:0.15em 0.35em 0.15em 0;padding:0.28em 0.65em;border-radius:4px;font-weight:600;white-space:normal;text-align:left;background:#c82333;color:#fff;border:1px solid #a71d2a;box-shadow:0 1px 2px rgba(0,0,0,0.12);">{$vline.text}</span>
+                                {else}
+                                    <span style="display:inline-block;margin:0.15em 0.35em 0.15em 0;padding:0.28em 0.65em;border-radius:4px;font-weight:600;white-space:normal;text-align:left;background:#198754;color:#fff;border:1px solid #146c43;box-shadow:0 1px 2px rgba(0,0,0,0.12);">{$vline.text}</span>
+                                {/if}
+                            {/foreach}
+                        </div>
+                    {/if}
                 </th>
             </tr>
         </thead>
@@ -26,7 +40,8 @@
                             </thead>
                             <tbody>
                                 {foreach $tauron_power_outages.outages as $item}
-                                    <tr class="highlight{if $item.StartDate|date_format:'%Y-%m-%d' == date('Y-m-d')} alert bold{/if}">
+                                    <tr
+                                        class="highlight{if $item.StartDate|date_format:'%Y-%m-%d' == date('Y-m-d')} alert bold{/if}">
                                         <td>{$item.StartDate|date_format:"%Y-%m-%d"}</td>
                                         <td>{$item.StartDate|date_format:"%H:%M"} - {$item.EndDate|date_format:"%H:%M"}</td>
                                         <td>{$item.Message}</td>
@@ -34,6 +49,12 @@
                                 {/foreach}
                             </tbody>
                         </table>
+                    </td>
+                </tr>
+            {else}
+                <tr>
+                    <td style="padding:1em;">
+                        Brak planowanych i awaryjnych wyłączeń.
                     </td>
                 </tr>
             {/if}
