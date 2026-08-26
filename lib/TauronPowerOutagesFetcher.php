@@ -41,6 +41,9 @@ class TauronPowerOutagesFetcher
         $province = self::sanitizeIds($options['province'] ?? []);
         $district = self::sanitizeIds($options['district'] ?? []);
         $commune = self::sanitizeIds($options['commune'] ?? []);
+        if ($commune === []) {
+            $commune = [null];
+        }
 
         $forwardDays = (int) ($options['forward_days'] ?? 7);
         $forwardSeconds = $forwardDays * 24 * 60 * 60;
