@@ -1,0 +1,8 @@
+{
+    "name": "kyob/lms-tauron-power-outages-plugin",
+    "description": "LMS-PLUS plugin: wyłączenia energii Tauron na stronie powitalnej i w szczegółach węzła",
+    "license": "GPL-2.0-only",
+    "require": {
+        "php": ">=8.1"
+    }
+}

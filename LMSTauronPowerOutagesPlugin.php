@@ -1,15 +1,23 @@
 <?php
-
-/**
- * LMSTauronPowerOutagesPlugin
- * 
- * @author Łukasz Kopiszka <lukasz@alfa-system.pl>
+/*
+ * Copyright (C) 2026 Łukasz Kopiszka
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License Version 2
+ * as published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
  */
+
 class LMSTauronPowerOutagesPlugin extends LMSPlugin
 {
     const PLUGIN_NAME = 'LMS Tauron Power Outages plugin';
     const PLUGIN_DESCRIPTION = 'Shows power outages in areas served by Tauron.';
     const PLUGIN_AUTHOR = 'Łukasz Kopiszka &lt;lukasz@alfa-system.pl&gt;';
+    const PLUGIN_SOFTWARE_VERSION = '1.0.0';
     const PLUGIN_DIRECTORY_NAME = 'LMSTauronPowerOutagesPlugin';
 
     public function registerHandlers()
@@ -34,3 +42,5 @@ class LMSTauronPowerOutagesPlugin extends LMSPlugin
         );
     }
 }
+
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'handlers' . DIRECTORY_SEPARATOR . 'TauronPowerOutagesHandler.php';

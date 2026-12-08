@@ -1,0 +1,10 @@
+name: ci
+on: [push, pull_request]
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  php:
+    uses: kyob/ci/.github/workflows/php.yml@v1
+    with:
+      lms-core: true
