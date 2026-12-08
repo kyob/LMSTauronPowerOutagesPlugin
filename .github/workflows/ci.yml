@@ -8,3 +8,4 @@ jobs:
     uses: kyob/ci/.github/workflows/php.yml@v1
     with:
       lms-core: true
+      scan-packages: "smarty/smarty:^4"
