@@ -1,0 +1,13 @@
+parameters:
+    level: 1
+    paths:
+        - LMSTauronPowerOutagesPlugin.php
+        - bin
+        - handlers
+        - lib
+    scanDirectories:
+        - ../lms-core
+        - ../scan-deps/vendor
+    excludePaths:
+        - ../lms-core/tests/*
+    reportUnmatchedIgnoredErrors: false
