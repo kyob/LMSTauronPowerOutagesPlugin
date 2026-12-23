@@ -15,3 +15,7 @@ $_LANG['No Tauron data file yet'] = 'Brak pliku z danymi Tauron';
 $_LANG['Tauron cache file is unreadable or invalid'] = 'Plik cache Tauron jest nieczytelny lub uszkodzony';
 $_LANG['last update'] = 'ostatnia aktualizacja';
 $_LANG['Location filter active: $a'] = 'Filtr lokalizacji: $a';
+$_LANG['Tauron source: OK, checked $a'] = 'Źródło Tauron: działa, sprawdzone $a';
+$_LANG['Tauron source is down: $a. Last valid data: $b'] = 'Źródło Tauron nie działa: $a. Ostatnie poprawne dane: $b';
+$_LANG['Tauron source not checked since $a. Last valid data: $b'] = 'Źródło Tauron nie było sprawdzane od $a. Ostatnie poprawne dane: $b';
+$_LANG['No current data from Tauron. Outages may exist.'] = 'Brak aktualnych danych z Tauron. Wyłączenia mogą występować.';

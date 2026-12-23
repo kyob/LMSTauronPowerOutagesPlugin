@@ -102,6 +102,24 @@ class TauronPowerOutagesHandler
             }
         }
 
+        $healthMaxAge = intval(ConfigHelper::getConfig('tauron.health_max_age', TauronPowerOutagesFetcher::HEALTH_MAX_AGE));
+        $health = TauronPowerOutagesFetcher::health($cachePath, $healthMaxAge);
+        if ($health['state'] === 'ok') {
+            $verification['lines'][] = self::vline(
+                trans('Tauron source: OK, checked $a', date('Y-m-d H:i', $health['last_attempt'])),
+                'ok'
+            );
+        } elseif ($health['state'] !== 'unknown') {
+            $lastSuccess = $health['last_success'] ? date('Y-m-d H:i', $health['last_success']) : '-';
+            $verification['lines'][] = self::vline(
+                $health['state'] === 'error'
+                    ? trans('Tauron source is down: $a. Last valid data: $b', $health['error'], $lastSuccess)
+                    : trans('Tauron source not checked since $a. Last valid data: $b', date('Y-m-d H:i', $health['last_attempt']), $lastSuccess),
+                'error'
+            );
+            $verification['state'] = 'error';
+        }
+
         if ($locationFilter !== []) {
             $verification['lines'][] = self::vline(
                 trans('Location filter active: $a', implode(', ', $locationFilter)),
@@ -133,6 +151,7 @@ class TauronPowerOutagesHandler
                 'outages_count' => $outagesCount ?? 0,
                 'last_updated_cache' => $lastUpdatedDisplay,
                 'verification' => $verification,
+                'health' => $health,
             ]
         );
 

@@ -100,6 +100,7 @@ Parametry wtyczki (`tauron.*`) są **zapisywane w bazie danych LMS** (globalna l
 | `tauron.time_in_cache` | TTL cache w **sekundach** (po tym czasie cache uznaje się za przeterminowany). |
 | `tauron.inline_refresh` | `true` / `false` — krótkie odświeżenie z poziomu żądania WWW, gdy cache jest przeterminowany (produkcja: zwykle `false` + cron). |
 | `tauron.timeout` | Timeout HTTP (sekundy). |
+| `tauron.health_max_age` | Po ilu **sekundach** bez próby pobrania źródło uznaje się za niesprawdzone (domyślnie `900`). |
 | `tauron.user_agent` | Nagłówek `User-Agent` dla żądań do serwera Tauron. |
 | `tauron.sms_url` | URL bramki SMS (skrypt dopasowany do **AlfaSMS** — inna bramka może wymagać zmian w kodzie). |
 | `tauron.sms_numbers` | Numery odbiorców, **bez prefiksu kraju** (skrypt dodaje `+48`). |
@@ -139,6 +140,23 @@ php /ścieżka/do/lms/plugins/LMSTauronPowerOutagesPlugin/bin/lms-tauron-refresh
 ```
 
 Obsługiwane są także aliasy: `--clear-cache` oraz argument `clear`.
+
+## Stan źródła (health check)
+
+Po każdym pobraniu wtyczka zapisuje wynik w pliku `<cache>.status` obok pliku cache. Na tej podstawie:
+
+- **Panel na stronie powitalnej** pokazuje, czy źródło Tauron działa. Przy awarii widać błąd i datę ostatnich poprawnych danych zamiast informacji o braku wyłączeń.
+- **Konsola i monitoring** (Nagios/Icinga), bez zapytania do API:
+
+```bash
+php /ścieżka/do/lms/plugins/LMSTauronPowerOutagesPlugin/bin/lms-tauron-refresh-cache.php --status
+```
+
+| Kod wyjścia | Znaczenie |
+|-------------|-----------|
+| `0` | Źródło działa. Wynik podaje liczbę wyłączeń przed filtrem lokalizacji i po nim. |
+| `2` | Źródło nie działa albo nie było sprawdzane dłużej niż `tauron.health_max_age` (np. nie działa cron). |
+| `3` | Nie było jeszcze żadnej próby pobrania. |
 
 ## Powiadomienia SMS
 

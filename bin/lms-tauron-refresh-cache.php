@@ -51,6 +51,31 @@ $filename = ConfigHelper::getConfig('tauron.filename', 'tauron.json');
 $cachePath = TauronPowerOutagesFetcher::resolveCachePath($filename);
 
 $argv = $_SERVER['argv'] ?? [];
+
+// --status: stan źródła bez zapytania HTTP. Kody wyjścia jak w Nagios/Icinga: 0 OK, 2 CRITICAL, 3 UNKNOWN.
+if (in_array('--status', $argv, true)) {
+    $maxAge = intval(ConfigHelper::getConfig('tauron.health_max_age', TauronPowerOutagesFetcher::HEALTH_MAX_AGE));
+    $health = TauronPowerOutagesFetcher::health($cachePath, $maxAge);
+    $fmt = function ($ts) {
+        return $ts ? date('Y-m-d H:i:s', $ts) : 'n/d';
+    };
+    $times = 'last attempt: ' . $fmt($health['last_attempt']) . ', last success: ' . $fmt($health['last_success']);
+    switch ($health['state']) {
+        case 'ok':
+            echo "OK - Tauron source works, {$times}, outages: {$health['raw_count']}, after location filter: {$health['count']}" . PHP_EOL;
+            exit(0);
+        case 'error':
+            echo "CRITICAL - Tauron source is down: {$health['error']}, {$times}" . PHP_EOL;
+            exit(2);
+        case 'stale':
+            echo "CRITICAL - Tauron source not checked recently, {$times}" . PHP_EOL;
+            exit(2);
+        default:
+            echo 'UNKNOWN - Tauron source has not been checked yet' . PHP_EOL;
+            exit(3);
+    }
+}
+
 $shouldClear = in_array('--clear-cache', $argv, true) || in_array('--clear', $argv, true) || in_array('clear', $argv, true);
 
 if ($shouldClear) {

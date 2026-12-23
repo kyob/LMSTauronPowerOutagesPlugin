@@ -2,6 +2,9 @@
 
 class TauronPowerOutagesFetcher
 {
+    /** Sekundy bez próby pobrania, po których stan źródła uznajemy za nieaktualny. */
+    const HEALTH_MAX_AGE = 900;
+
     public static function resolveCachePath(string $configuredFilename): string
     {
         if (strpos($configuredFilename, DIRECTORY_SEPARATOR) === 0) {
@@ -74,6 +77,81 @@ class TauronPowerOutagesFetcher
     }
 
     public static function fetchAndCache(array $options): array
+    {
+        $result = self::doFetchAndCache($options);
+        self::writeStatus($options['cache_path'], $result);
+
+        return $result;
+    }
+
+    /**
+     * Stan źródła danych (API Tauron) na podstawie ostatniej próby pobrania. Nie wykonuje zapytań HTTP.
+     *
+     * state: ok | error (API nie działa) | stale (dawno nie było próby, np. nie działa timer) | unknown (brak prób)
+     *
+     * @return array{state: string, last_attempt: int, last_success: int, error: string, raw_count: ?int, count: ?int}
+     */
+    public static function health(string $cachePath, int $maxAge = self::HEALTH_MAX_AGE): array
+    {
+        clearstatcache();
+        $status = self::readStatus($cachePath);
+        $health = [
+            'state' => 'ok',
+            'last_attempt' => (int) ($status['last_attempt'] ?? 0),
+            'last_success' => (int) ($status['last_success'] ?? 0),
+            'error' => (string) ($status['error'] ?? ''),
+            'raw_count' => $status['raw_count'] ?? null,
+            'count' => $status['count'] ?? null,
+        ];
+
+        if ($health['last_attempt'] === 0) {
+            $health['state'] = 'unknown';
+        } elseif (time() - $health['last_attempt'] > $maxAge) {
+            $health['state'] = 'stale';
+        } elseif ($health['error'] !== '') {
+            $health['state'] = 'error';
+        }
+
+        return $health;
+    }
+
+    private static function statusPath(string $cachePath): string
+    {
+        return $cachePath . '.status';
+    }
+
+    private static function readStatus(string $cachePath): array
+    {
+        $path = self::statusPath($cachePath);
+        $status = is_readable($path) ? json_decode((string) file_get_contents($path), true) : null;
+
+        return is_array($status) ? $status : [];
+    }
+
+    private static function writeStatus(string $cachePath, array $result): void
+    {
+        $status = self::readStatus($cachePath);
+        $now = time();
+        if ($result['fetch_ok']) {
+            $status['last_success'] = $now;
+            $status['raw_count'] = $result['raw_count'];
+            $status['count'] = count($result['items']);
+        } elseif (empty($status['last_success']) && $result['last_updated']) {
+            // Pierwsze uruchomienie po aktualizacji: ostatni znany sukces to data pliku cache.
+            $status['last_success'] = (int) $result['last_updated'];
+        }
+        $status['last_attempt'] = $now;
+        $status['error'] = $result['fetch_ok'] ? '' : ($result['fetch_error'] !== '' ? $result['fetch_error'] : 'unknown error');
+
+        $path = self::statusPath($cachePath);
+        $tmp = $path . '.' . getmypid() . '.tmp';
+        if (@file_put_contents($tmp, json_encode($status, JSON_UNESCAPED_UNICODE)) === false || !@rename($tmp, $path)) {
+            @unlink($tmp);
+            error_log('[LMSTauronPowerOutagesPlugin] cannot write status file: ' . $path);
+        }
+    }
+
+    private static function doFetchAndCache(array $options): array
     {
         $province = self::sanitizeIds($options['province'] ?? []);
         $district = self::sanitizeIds($options['district'] ?? []);
@@ -155,6 +233,7 @@ class TauronPowerOutagesFetcher
         if (is_string($locationFilter)) {
             $locationFilter = self::parseLocationFilter($locationFilter);
         }
+        $rawCount = count($outageItems);
         $outageItems = self::filterItemsByLocation($outageItems, $locationFilter);
 
         $payload = ['OutageItems' => $outageItems];
@@ -185,6 +264,7 @@ class TauronPowerOutagesFetcher
             'cache_path' => $cachePath,
             'last_updated' => file_exists($cachePath) ? filemtime($cachePath) : null,
             'fetch_ok' => true,
+            'raw_count' => $rawCount,
             'fetch_error' => '',
             'cache_written' => $cacheWritten,
         ];

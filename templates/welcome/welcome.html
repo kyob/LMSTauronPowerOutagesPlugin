@@ -11,9 +11,9 @@
                             {foreach $tauron_power_outages.verification.lines as $vline}
                                 {assign var="_lvl" value=$vline.level|default:'ok'}
                                 {if $_lvl == 'error'}
-                                    <span style="display:inline-block;margin:0.15em 0.35em 0.15em 0;padding:0.28em 0.65em;border-radius:4px;font-weight:600;white-space:normal;text-align:left;background:#c82333;color:#fff;border:1px solid #a71d2a;box-shadow:0 1px 2px rgba(0,0,0,0.12);">{$vline.text}</span>
+                                    <span style="display:inline-block;margin:0.15em 0.35em 0.15em 0;padding:0.28em 0.65em;border-radius:4px;font-weight:600;white-space:normal;text-align:left;background:#c82333;color:#fff;border:1px solid #a71d2a;box-shadow:0 1px 2px rgba(0,0,0,0.12);">{$vline.text|escape:'html'}</span>
                                 {else}
-                                    <span style="display:inline-block;margin:0.15em 0.35em 0.15em 0;padding:0.28em 0.65em;border-radius:4px;font-weight:600;white-space:normal;text-align:left;background:#198754;color:#fff;border:1px solid #146c43;box-shadow:0 1px 2px rgba(0,0,0,0.12);">{$vline.text}</span>
+                                    <span style="display:inline-block;margin:0.15em 0.35em 0.15em 0;padding:0.28em 0.65em;border-radius:4px;font-weight:600;white-space:normal;text-align:left;background:#198754;color:#fff;border:1px solid #146c43;box-shadow:0 1px 2px rgba(0,0,0,0.12);">{$vline.text|escape:'html'}</span>
                                 {/if}
                             {/foreach}
                         </div>
@@ -54,7 +54,11 @@
             {else}
                 <tr>
                     <td style="padding:1em;">
-                        Brak planowanych i awaryjnych wyłączeń.
+                        {if $tauron_power_outages.verification.state == 'error'}
+                            {trans('No current data from Tauron. Outages may exist.')}
+                        {else}
+                            Brak planowanych i awaryjnych wyłączeń.
+                        {/if}
                     </td>
                 </tr>
             {/if}
