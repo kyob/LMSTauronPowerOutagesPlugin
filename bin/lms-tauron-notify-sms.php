@@ -113,7 +113,7 @@ function sendSms($data)
 
         return true;
     } finally {
-        if (isset($curl) && $curl !== false) {
+        if ($curl !== false) {
             curl_close($curl);
         }
     }

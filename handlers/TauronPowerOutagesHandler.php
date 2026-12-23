@@ -162,7 +162,7 @@ class TauronPowerOutagesHandler
             'tauron_power_outages',
             [
                 'outages' => $outageItems ?? [],
-                'outages_count' => $outagesCount ?? 0,
+                'outages_count' => $outagesCount,
                 'last_updated_cache' => $lastUpdatedDisplay,
                 'verification' => $verification,
                 'health' => $health,
