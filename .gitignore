@@ -1,2 +1,11 @@
 # Do not commit nested repository metadata inside this plugin directory
 .git/
+# Runtime cache (JSON Tauron) — tworzone przez TauronPowerOutagesFetcher::resolveCachePath()
+var/
+
+.cursor/
+.idea/
+.vscode/
+*.log
+.DS_Store
+storage/

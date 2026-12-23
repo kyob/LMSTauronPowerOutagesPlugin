@@ -109,21 +109,60 @@ $filename = ConfigHelper::getConfig('tauron.filename', 'tauron.json');
 $cachePath = TauronPowerOutagesFetcher::resolveCachePath($filename);
 $numbers = array_map('trim', explode(",", ConfigHelper::getConfig('tauron.sms_numbers', '111111111,222222222,333333333')));
 
-$raw = @file_get_contents($cachePath);
-if ($raw === false) {
-    fwrite(STDERR, "Cannot read Tauron cache file: {$cachePath}" . PHP_EOL);
-    $DB->Destroy();
-    exit(1);
+$argv = $_SERVER['argv'] ?? [];
+$isTest = in_array('--test', $argv, true) || in_array('test', $argv, true);
+if ($isTest) {
+    $smsUrl = ConfigHelper::getConfig('tauron.sms_url', 'https://change.me.local');
+    $recipients = array_filter($numbers, function ($n) {
+        return $n !== '';
+    });
+    if (empty($recipients)) {
+        die("SMS test: brak numerów w konfiguracji. Ustaw tauron.sms_numbers" . PHP_EOL);
+    }
+    if ($smsUrl === '' || $smsUrl === 'https://change.me.local') {
+        fwrite(STDERR, "SMS test: ustaw prawidłowy tauron.sms_url w konfiguracji." . PHP_EOL);
+        exit(1);
+    }
+
+    $testIdx = array_search('--test', $argv, true);
+    if ($testIdx === false) {
+        $testIdx = array_search('test', $argv, true);
+    }
+    $customMessage = null;
+    if ($testIdx !== false && isset($argv[$testIdx + 1]) && $argv[$testIdx + 1] !== '' && strpos($argv[$testIdx + 1], '-') !== 0) {
+        $customMessage = $argv[$testIdx + 1];
+    }
+
+    $full_message = $customMessage ?: 'Tauron TEST: powiadomienie testowe z LMS — ' . date('Y-m-d H:i');
+
+    $allOk = true;
+    foreach ($recipients as $number) {
+        $arr = [
+            'number' => '+48' . $number,
+            'message' => $full_message,
+        ];
+        try {
+            sendSms($arr);
+            echo "SMS test OK: {$number}" . PHP_EOL;
+        } catch (Exception $e) {
+            echo "SMS test FAILED ({$number}): " . $e->getMessage() . PHP_EOL;
+            $allOk = false;
+        }
+    }
+
+    exit($allOk ? 0 : 1);
 }
 
-$outages = json_decode($raw, true);
-if (!is_array($outages) || !isset($outages['OutageItems']) || !is_array($outages['OutageItems'])) {
+$locationFilter = TauronPowerOutagesFetcher::parseLocationFilter(
+    ConfigHelper::getConfig('tauron.location_filter', '')
+);
+$cache = TauronPowerOutagesFetcher::loadCache($cachePath, $locationFilter);
+if (!$cache['decode_ok']) {
     fwrite(STDERR, "Invalid or empty Tauron JSON in cache: {$cachePath}" . PHP_EOL);
-    $DB->Destroy();
     exit(1);
 }
 
-$outageItems = $outages['OutageItems'];
+$outageItems = $cache['items'];
 
 foreach ($outageItems as $outage) {
     $args = array(
@@ -138,12 +177,6 @@ foreach ($outageItems as $outage) {
         ON CONFLICT (outageid) DO NOTHING',
         array_values($args)
     );
-}
-
-$json = json_encode($outages);
-
-if (file_put_contents($cachePath, $json) === false) {
-    throw new Exception("Oops! Error creating json file {$cachePath}");
 }
 
 $current_date_ymd = date('Y-m-d');
@@ -183,6 +216,3 @@ if (!empty($current_outages_to_send)) {
     }
 }
 
-
-
-$DB->Destroy();

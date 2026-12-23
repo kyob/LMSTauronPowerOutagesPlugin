@@ -44,7 +44,7 @@
                                         class="highlight{if $item.StartDate|date_format:'%Y-%m-%d' == date('Y-m-d')} alert bold{/if}">
                                         <td>{$item.StartDate|date_format:"%Y-%m-%d"}</td>
                                         <td>{$item.StartDate|date_format:"%H:%M"} - {$item.EndDate|date_format:"%H:%M"}</td>
-                                        <td>{$item.Message}</td>
+                                        <td>{$item.Message|escape:'html'}</td>
                                     </tr>
                                 {/foreach}
                             </tbody>

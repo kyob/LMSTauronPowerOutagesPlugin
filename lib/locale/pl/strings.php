@@ -14,3 +14,4 @@ $_LANG['Planned outages: $a'] = 'Zaplanowane wyłączenia: $a';
 $_LANG['No Tauron data file yet'] = 'Brak pliku z danymi Tauron';
 $_LANG['Tauron cache file is unreadable or invalid'] = 'Plik cache Tauron jest nieczytelny lub uszkodzony';
 $_LANG['last update'] = 'ostatnia aktualizacja';
+$_LANG['Location filter active: $a'] = 'Filtr lokalizacji: $a';
