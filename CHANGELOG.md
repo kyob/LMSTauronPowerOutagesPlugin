@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.1] - 2026-12-23
+
+### Zmieniono
+- Panel na stronie powitalnej widzą tylko użytkownicy z uprawnieniem `tauronpoweroutages_full_access` oraz superużytkownik.
+
 ## [1.1.0] - 2026-12-23
 
 ### Dodano

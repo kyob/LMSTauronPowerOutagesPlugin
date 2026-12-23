@@ -58,6 +58,11 @@ class TauronPowerOutagesHandler
 
     public function welcomeTauronPowerOutages(array $hook_data = [])
     {
+        // Panel tylko dla uprawnionych (superuser zawsze). Bez zmiennej w Smarty szablon nic nie wyświetla.
+        if (!ConfigHelper::checkPrivilege('tauronpoweroutages_full_access')) {
+            return $hook_data;
+        }
+
         require_once __DIR__ . '/../lib/TauronPowerOutagesFetcher.php';
 
         $SMARTY = LMSSmarty::getInstance();

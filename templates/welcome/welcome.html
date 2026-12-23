@@ -1,4 +1,5 @@
 {block name="extra-panel" append}
+    {if isset($tauron_power_outages)}
     <table class="lmsbox" id="lms-ui-welcome-box-tauron">
         <thead>
             <tr onclick="showOrHide('welcome_tauron');">
@@ -64,4 +65,5 @@
             {/if}
         </tbody>
     </table>
+    {/if}
 {/block}

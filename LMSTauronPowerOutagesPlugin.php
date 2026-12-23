@@ -24,7 +24,7 @@ class LMSTauronPowerOutagesPlugin extends LMSPlugin
     const PLUGIN_NAME = 'LMS Tauron Power Outages plugin';
     const PLUGIN_DESCRIPTION = 'Shows power outages in areas served by Tauron.';
     const PLUGIN_AUTHOR = 'Łukasz Kopiszka &lt;lukasz@alfa-system.pl&gt;';
-    const PLUGIN_SOFTWARE_VERSION = '1.1.0';
+    const PLUGIN_SOFTWARE_VERSION = '1.1.1';
     const PLUGIN_DIRECTORY_NAME = 'LMSTauronPowerOutagesPlugin';
 
     public function registerHandlers()
